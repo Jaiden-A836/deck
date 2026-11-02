@@ -1,0 +1,133 @@
+//! Editor session state that the TUI needs in addition to the document.
+
+use std::collections::HashMap;
+use std::time::Instant;
+
+use ratatui::layout::Rect;
+use ratatui_image::picker::Picker;
+use ratatui_image::protocol::StatefulProtocol;
+
+use crate::editor::Editor;
+use crate::geom::{Handle, NormRect};
+use crate::term::caps::Caps;
+
+#[derive(Clone, Debug)]
+pub enum PromptKind {
+    Open,
+    Save,
+    Image,
+    Export,
+}
+
+#[derive(Clone, Debug)]
+pub enum Mode {
+    Normal,
+    Text { id: u64, cursor: usize },
+    Prompt { kind: PromptKind, buffer: String },
+    Present { index: usize },
+    Help,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tool {
+    Text,
+    Shape,
+    Image,
+    Layout,
+    Theme,
+    Undo,
+    Redo,
+    Present,
+    Save,
+    Open,
+    Export,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PropAction {
+    FontDown,
+    FontUp,
+    Bold,
+    Italic,
+    Align,
+    TextColor,
+    Fill,
+    Shape,
+    CropIn,
+    CropOut,
+    CropReset,
+    Layout,
+    Background,
+    Theme,
+    Forward,
+    Back,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Drag {
+    pub id: u64,
+    pub handle: Handle,
+    pub origin: NormRect,
+    pub start_nx: f32,
+    pub start_ny: f32,
+    pub changed: bool,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Zones {
+    pub tools: Vec<(Rect, Tool)>,
+    pub props: Vec<(Rect, PropAction)>,
+    pub thumbs: Rect,
+    pub thumb_stride: u16,
+    pub thumb_start: usize,
+    pub canvas: Rect,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ImageKey {
+    pub asset: u64,
+    pub crop: (u16, u16, u16, u16),
+    pub w: u16,
+    pub h: u16,
+}
+
+pub struct App {
+    pub editor: Editor,
+    pub mode: Mode,
+    pub status: String,
+    pub caps: Caps,
+    pub picker: Picker,
+    pub images: HashMap<ImageKey, StatefulProtocol>,
+    pub zones: Zones,
+    pub drag: Option<Drag>,
+    pub thumb_press: Option<usize>,
+    pub shape_kind: crate::model::element::ShapeKind,
+    pub quit: bool,
+    pub last_click: Option<(u64, Instant)>,
+    pub autosaved: Option<Instant>,
+}
+
+impl App {
+    pub fn new(editor: Editor, picker: Picker, caps: Caps) -> Self {
+        let status = if editor.recovered {
+            "Recovered autosave".to_owned()
+        } else {
+            "Ready".to_owned()
+        };
+        Self {
+            editor,
+            mode: Mode::Normal,
+            status,
+            caps,
+            picker,
+            images: HashMap::new(),
+            zones: Zones::default(),
+            drag: None,
+            thumb_press: None,
+            shape_kind: crate::model::element::ShapeKind::Rectangle,
+            quit: false,
+            last_click: None,
+            autosaved: None,
+        }
+    }
+}
