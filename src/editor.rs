@@ -328,6 +328,23 @@ impl Editor {
         self.snapshot();
     }
 
+    pub fn image_crop(&self, id: u64) -> Option<Crop> {
+        let element = self.current().element(id)?;
+        match &element.body {
+            ElementBody::Image { crop, .. } => Some(*crop),
+            _ => None,
+        }
+    }
+
+    pub fn set_crop(&mut self, id: u64, crop: Crop) {
+        if let Some(element) = self.slide_mut().element_mut(id) {
+            if let ElementBody::Image { crop: slot, .. } = &mut element.body {
+                *slot = crop.sanitized();
+                self.dirty = true;
+            }
+        }
+    }
+
     pub fn set_frame(&mut self, id: u64, frame: NormRect) {
         if let Some(element) = self.slide_mut().element_mut(id) {
             element.frame = frame.clamp_min();

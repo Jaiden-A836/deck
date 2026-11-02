@@ -142,9 +142,16 @@ fn in_triangle(p: [f32; 2], a: [f32; 2], b: [f32; 2], c: [f32; 2]) -> bool {
     (c1 >= 0.0 && c2 >= 0.0 && c3 >= 0.0) || (c1 <= 0.0 && c2 <= 0.0 && c3 <= 0.0)
 }
 
-pub fn paint_text(frame: &mut Frame<'_>, rect: Rect, body: &ElementBody) {
+pub fn paint_text(frame: &mut Frame<'_>, rect: Rect, body: &ElementBody, cursor: Option<usize>) {
     let ElementBody::Text { content, style } = body else {
         return;
+    };
+    let marked;
+    let content = if let Some(cursor) = cursor {
+        marked = show_cursor(content, cursor);
+        marked.as_str()
+    } else {
+        content.as_str()
     };
     let mut modifiers = Modifier::empty();
     if style.bold {
@@ -158,7 +165,7 @@ pub fn paint_text(frame: &mut Frame<'_>, rect: Rect, body: &ElementBody) {
         Align::Center => ratatui::layout::Alignment::Center,
         Align::Right => ratatui::layout::Alignment::Right,
     };
-    let paragraph = Paragraph::new(content.as_str())
+    let paragraph = Paragraph::new(content)
         .style(
             Style::default()
                 .fg(cell_color(style.color))
@@ -167,6 +174,23 @@ pub fn paint_text(frame: &mut Frame<'_>, rect: Rect, body: &ElementBody) {
         .alignment(alignment)
         .wrap(Wrap { trim: false });
     frame.render_widget(paragraph, rect);
+}
+
+fn show_cursor(text: &str, cursor: usize) -> String {
+    let cursor = if cursor >= text.len() {
+        text.len()
+    } else {
+        text.char_indices()
+            .take_while(|(index, _)| *index <= cursor)
+            .last()
+            .map(|(index, _)| index)
+            .unwrap_or(0)
+    };
+    let mut marked = String::with_capacity(text.len() + 1);
+    marked.push_str(&text[..cursor]);
+    marked.push('▏');
+    marked.push_str(&text[cursor..]);
+    marked
 }
 
 pub fn paint_selection(frame: &mut Frame<'_>, rect: Rect) {

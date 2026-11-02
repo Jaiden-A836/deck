@@ -42,15 +42,22 @@ pub fn start(editor: Editor) -> Result<()> {
 }
 
 fn event_loop(terminal: &mut Terminal<CrosstermBackend<Stdout>>, app: &mut App) -> Result<()> {
+    let mut refresh = true;
     loop {
-        terminal.draw(|frame| ui::draw(frame, app))?;
+        if refresh {
+            terminal.draw(|frame| ui::draw(frame, app))?;
+            refresh = false;
+        }
         if app.quit {
             break;
         }
         if event::poll(Duration::from_millis(200))? {
             input::on_event(app, event::read()?);
-        } else {
+            refresh = true;
+        } else if app.editor.dirty {
+            let status = app.status.clone();
             input::maybe_autosave(app);
+            refresh = app.status != status;
         }
     }
     Ok(())

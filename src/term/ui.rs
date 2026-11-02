@@ -173,7 +173,13 @@ fn draw_slide(frame: &mut Frame<'_>, canvas: Rect, app: &mut App) {
             ElementBody::Shape { kind, fill, .. } => {
                 view::paint_shape(frame, rect, *kind, cell_color(*fill))
             }
-            ElementBody::Text { .. } => view::paint_text(frame, rect, &element.body),
+            ElementBody::Text { .. } => {
+                let cursor = match &app.mode {
+                    Mode::Text { id, cursor } if *id == element.id => Some(*cursor),
+                    _ => None,
+                };
+                view::paint_text(frame, rect, &element.body, cursor);
+            }
             ElementBody::Image { asset_id, crop } => {
                 if !draw_image(frame, app, rect, *asset_id, *crop) {
                     view::fill(frame, rect, cell_color(CHROME));
@@ -320,6 +326,7 @@ fn draw_status(frame: &mut Frame<'_>, area: Rect, app: &App) {
         .and_then(|name| name.to_str())
         .unwrap_or("untitled");
     let mode = match &app.mode {
+        Mode::Normal if app.crop_mode => "crop",
         Mode::Normal => "edit",
         Mode::Text { .. } => "text",
         Mode::Prompt { kind, buffer } => {
@@ -379,7 +386,7 @@ fn draw_help(frame: &mut Frame<'_>, area: Rect) {
         Line::from("Ctrl+S save  Ctrl+O open  Ctrl+Z undo"),
         Line::from("Ctrl+Y redo  Ctrl+N slide  Ctrl+D duplicate"),
         Line::from("F5 present   Delete removes selection"),
-        Line::from("t text  s shape  i image  l layout"),
+        Line::from("t text  s shape  i image  c crop  l layout"),
         Line::from("Click a properties row to change it"),
     ])
     .block(panel("Help"))

@@ -28,11 +28,11 @@ cargo run -- talk.deck --export-pptx talk.pptx
 
 ## Controls
 
-The mouse selects thumbnails, toolbar buttons, and property rows. Drag an element to move it. Drag an edge or corner to resize it. Double-click text to edit it. A thumbnail drag reorders slides.
+The mouse selects thumbnails, toolbar buttons, and property rows. Drag an element to move it. Drag an edge or corner to resize it. Double-click text to edit it; a bar marks the cursor. A thumbnail drag reorders slides. `c` turns on crop mode: dragging an image changes its crop instead of its frame. The canvas is redrawn when input or autosave changes something.
 
 | Key | Action |
 | --- | --- |
-| `t` / `s` / `i` | Add text, a shape, or an image path |
+| `t` / `s` / `i` / `c` | Add text, a shape, or an image path, or toggle crop mode |
 | Arrows | Move the selection, or change slides when nothing is selected |
 | Ctrl+arrows | Resize the selection |
 | Enter | Edit the selected text |
@@ -65,7 +65,7 @@ PDF pages are rasterized slides. SVG export is vector text and shapes, with imag
 
 Color depth follows `COLORTERM` and `TERM`. Truecolor is used when the terminal reports it; otherwise Crossterm quantizes the Industrial Forge palette. Mouse capture is requested and reported in the status line when it is unavailable. Graphics protocol detection queries the terminal after the alternate screen is enabled. Terminals that do not answer fall back to half-blocks. A TUI cannot force every emulator to show images, capture the mouse, or use the same fullscreen behavior.
 
-The editor needs a terminal. Export flags work without one.
+The editor needs a terminal. Export flags work without one. Graphics detection reads the terminal for up to about two seconds at startup, so a keypress during that probe can be missed.
 
 ## Libraries
 

@@ -314,6 +314,14 @@ fn on_normal_key(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Char('i') if ctrl => app.editor.toggle_italic(),
         KeyCode::Char('i') => prompt(app, PromptKind::Image),
+        KeyCode::Char('c') => {
+            app.crop_mode = !app.crop_mode;
+            app.status = if app.crop_mode {
+                "Drag an image to crop it".into()
+            } else {
+                "Crop off".into()
+            };
+        }
         KeyCode::Char('l') => app.editor.cycle_layout(),
         KeyCode::Char('m') => {
             app.editor.cycle_theme();
@@ -449,10 +457,16 @@ fn mouse_down(app: &mut App, col: u16, row: u16) {
         .element(id)
         .map(|element| element.frame)
         .unwrap_or_default();
+    let crop = if app.crop_mode {
+        app.editor.image_crop(id)
+    } else {
+        None
+    };
     app.drag = Some(crate::term::app::Drag {
         id,
         handle,
         origin,
+        crop,
         start_nx: nx,
         start_ny: ny,
         changed: false,
@@ -479,8 +493,19 @@ fn mouse_drag(app: &mut App, col: u16, row: u16) {
     if !drag.changed {
         app.editor.begin_gesture();
     }
-    let frame = apply_handle(drag.origin, drag.handle, dx, dy);
-    app.editor.set_frame(drag.id, frame);
+    if let Some(crop) = drag.crop {
+        let mut crop = crop;
+        crop.left = (crop.left - dx).max(0.0);
+        crop.right = (crop.right + dx).max(0.0);
+        crop.top = (crop.top - dy).max(0.0);
+        crop.bottom = (crop.bottom + dy).max(0.0);
+        let id = drag.id;
+        app.editor.set_crop(id, crop);
+        app.images.clear();
+    } else {
+        let frame = apply_handle(drag.origin, drag.handle, dx, dy);
+        app.editor.set_frame(drag.id, frame);
+    }
     if let Some(drag) = app.drag.as_mut() {
         drag.changed = true;
     }
@@ -610,6 +635,7 @@ fn begin_text(app: &mut App, id: u64) {
     if !is_text {
         return;
     }
+    app.crop_mode = false;
     app.editor.begin_gesture();
     let cursor = text_of(&app.editor, id).map(str::len).unwrap_or(0);
     app.editor.select_element(Some(id));
