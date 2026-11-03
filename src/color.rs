@@ -18,6 +18,18 @@ impl Rgb {
     pub fn to_hex(self) -> String {
         format!("#{:02X}{:02X}{:02X}", self.r, self.g, self.b)
     }
+
+    pub fn parse_hex(input: &str) -> Option<Self> {
+        let text = input.trim().trim_start_matches('#');
+        if text.len() != 6 {
+            return None;
+        }
+        Some(Self {
+            r: u8::from_str_radix(&text[0..2], 16).ok()?,
+            g: u8::from_str_radix(&text[2..4], 16).ok()?,
+            b: u8::from_str_radix(&text[4..6], 16).ok()?,
+        })
+    }
 }
 
 pub const GRAPHITE: Rgb = Rgb::new(0x17, 0x1B, 0x21);

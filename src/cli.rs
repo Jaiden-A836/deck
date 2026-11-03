@@ -9,7 +9,10 @@ use crate::io::session;
 use crate::term::run;
 
 #[derive(Debug, Parser)]
-#[command(name = "deck", about = "Terminal presentation editor")]
+#[command(
+    name = "deck",
+    about = "Lightweight cross-platform TUI presentation editor"
+)]
 struct Cli {
     /// Open a `.deck` project or import a `.pptx` file.
     file: Option<PathBuf>,
@@ -25,14 +28,35 @@ struct Cli {
     /// Write a PowerPoint `.pptx` file.
     #[arg(long)]
     export_pptx: Option<PathBuf>,
+    /// Write an iCalendar file. Slides without a stored start become all-day events.
+    #[arg(long)]
+    export_ics: Option<PathBuf>,
+    /// Print built-in and configured import services.
+    #[arg(long)]
+    list_services: bool,
 }
 
 pub fn run() -> Result<()> {
+    for warning in crate::model::theme::load_user_themes() {
+        eprintln!("deck: {warning}");
+    }
     let cli = Cli::parse();
+    if cli.list_services {
+        for service in crate::integrate::services() {
+            println!(
+                "{}  {}  {}",
+                service.id,
+                service.name,
+                service.extensions.join(",")
+            );
+        }
+        return Ok(());
+    }
     let exporting = cli.export_pdf.is_some()
         || cli.export_png_dir.is_some()
         || cli.export_svg_dir.is_some()
-        || cli.export_pptx.is_some();
+        || cli.export_pptx.is_some()
+        || cli.export_ics.is_some();
     if exporting && cli.file.is_none() {
         return Err(Error::Format("export needs a .deck or .pptx file".into()));
     }
@@ -48,6 +72,9 @@ pub fn run() -> Result<()> {
     }
     if let Some(path) = &cli.export_pptx {
         session::export_pptx(&editor.project, &editor.assets, path)?;
+    }
+    if let Some(path) = &cli.export_ics {
+        session::export_ics(&editor.project, path)?;
     }
     if exporting {
         return Ok(());

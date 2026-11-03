@@ -192,6 +192,9 @@ fn draw_slide(frame: &mut Frame<'_>, canvas: Rect, app: &mut App) {
                     );
                 }
             }
+            ElementBody::Media { kind, label, .. } => {
+                view::paint_media(frame, rect, *kind, label);
+            }
         }
         if selected == Some(element.id) && !matches!(app.mode, Mode::Present { .. }) {
             view::paint_selection(frame, rect);
@@ -290,6 +293,9 @@ fn draw_props(frame: &mut Frame<'_>, area: Rect, app: &App, zones: &mut Zones) {
                     rows.push(("Crop out".to_owned(), PropAction::CropOut));
                     rows.push(("Crop reset".to_owned(), PropAction::CropReset));
                 }
+                ElementBody::Media { kind, source, .. } => {
+                    rows.push((format!("{}  {source}", kind.label()), PropAction::Forward));
+                }
             }
         }
     }
@@ -334,6 +340,7 @@ fn draw_status(frame: &mut Frame<'_>, area: Rect, app: &App) {
                 crate::term::app::PromptKind::Open => "open",
                 crate::term::app::PromptKind::Save => "save",
                 crate::term::app::PromptKind::Image => "image",
+                crate::term::app::PromptKind::Media => "media",
                 crate::term::app::PromptKind::Export => "export",
             };
             let text = format!("{name}: {buffer}");
@@ -386,7 +393,8 @@ fn draw_help(frame: &mut Frame<'_>, area: Rect) {
         Line::from("Ctrl+S save  Ctrl+O open  Ctrl+Z undo"),
         Line::from("Ctrl+Y redo  Ctrl+N slide  Ctrl+D duplicate"),
         Line::from("F5 present   Delete removes selection"),
-        Line::from("t text  s shape  i image  c crop  l layout"),
+        Line::from("t text  s shape  i image  u media  c crop"),
+        Line::from("Open .deck, .pptx, .ics, or .md"),
         Line::from("Click a properties row to change it"),
     ])
     .block(panel("Help"))
@@ -396,8 +404,8 @@ fn draw_help(frame: &mut Frame<'_>, area: Rect) {
             .fg(cell_color(TEXT))
             .bg(cell_color(color::GRAPHITE)),
     );
-    let width = area.width.min(48);
-    let height = area.height.min(12);
+    let width = area.width.min(54);
+    let height = area.height.min(14);
     let rect = Rect::new(
         area.x + area.width.saturating_sub(width) / 2,
         area.y + area.height.saturating_sub(height) / 2,

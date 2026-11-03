@@ -100,6 +100,24 @@ pub fn export(project: &Project, assets: &AssetStore) -> Result<Vec<u8>> {
                     xml = ShapeTree::add_picture(&xml, &relation, left, top, width, height)
                         .map_err(|error| Error::Pptx(error.to_string()))?;
                 }
+                ElementBody::Media {
+                    kind,
+                    label,
+                    source,
+                } => {
+                    let content = format!("{}: {label}\n{source}", kind.label());
+                    let style = TextStyle {
+                        size: 18.0,
+                        bold: false,
+                        italic: false,
+                        align: Align::Left,
+                        color: project.theme().body,
+                    };
+                    xml = push_shape(
+                        &xml,
+                        text_shape(&content, &style, left, top, width, height)?,
+                    )?;
+                }
             }
         }
         *prs.slide_xml_mut(&slide_ref)
@@ -121,7 +139,8 @@ pub fn import(bytes: &[u8]) -> Result<(Project, AssetStore)> {
         .map_err(|error| Error::Pptx(error.to_string()))?;
     let mut project = Project {
         title: "Imported deck".to_owned(),
-        theme_id: crate::model::theme::INDUSTRIAL.id.to_owned(),
+        theme_id: crate::model::theme::DEFAULT_ID.to_owned(),
+        theme_pack: None,
         next_id: 1,
         slides: Vec::new(),
     };
@@ -146,6 +165,7 @@ pub fn import(bytes: &[u8]) -> Result<(Project, AssetStore)> {
             layout: LayoutKind::Blank,
             background: Background::Theme,
             elements: Vec::new(),
+            event: None,
         };
         for shape in tree.iter() {
             match shape {
@@ -253,7 +273,7 @@ fn import_autoshape(
         return;
     }
     if !text.trim().is_empty() {
-        let style = text_style(auto, project.theme());
+        let style = text_style(auto, &project.theme());
         slide.elements.push(Element {
             id: project.alloc_id(),
             frame,

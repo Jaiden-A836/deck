@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use crate::assets::{Asset, AssetStore};
 use crate::color::Rgb;
 use crate::geom::{apply_handle, Handle, NormRect};
-use crate::model::element::{Align, Crop, Element, ElementBody, ShapeKind, TextStyle};
+use crate::model::element::{Align, Crop, Element, ElementBody, MediaKind, ShapeKind, TextStyle};
 use crate::model::layout::{self, LayoutKind};
 use crate::model::project::Project;
 use crate::model::slide::{slide_label, Background, Slide};
@@ -71,7 +71,7 @@ impl Editor {
         slide_label(&self.project.slides[index], index + 1)
     }
 
-    pub fn theme(&self) -> &'static Theme {
+    pub fn theme(&self) -> Theme {
         self.project.theme()
     }
 
@@ -111,9 +111,10 @@ impl Editor {
             layout: LayoutKind::TitleBody,
             background: Background::Theme,
             elements: Vec::new(),
+            event: None,
         };
         let theme = self.project.theme();
-        layout::apply(&mut slide, theme, &mut self.project.next_id);
+        layout::apply(&mut slide, &theme, &mut self.project.next_id);
         self.slide_index += 1;
         self.project.slides.insert(self.slide_index, slide);
         self.selected = None;
@@ -156,7 +157,7 @@ impl Editor {
 
     pub fn apply_layout(&mut self, layout: LayoutKind) {
         self.snapshot();
-        let theme = *self.project.theme();
+        let theme = self.project.theme();
         let index = self.slide_index;
         self.project.slides[index].layout = layout;
         let mut next_id = self.project.next_id;
@@ -171,19 +172,20 @@ impl Editor {
     }
 
     pub fn set_theme(&mut self, theme_id: &str) {
-        let next = theme::theme_by_id(theme_id);
+        let next = theme::by_id(theme_id);
         if next.id == self.project.theme_id {
             return;
         }
         self.snapshot();
         let old = self.project.theme();
-        recolor(&mut self.project, old, next);
-        self.project.theme_id = next.id.to_owned();
+        recolor(&mut self.project, &old, &next);
+        self.project.theme_pack = theme::pack_for(&next);
+        self.project.theme_id = next.id;
     }
 
     pub fn cycle_theme(&mut self) {
-        let next = theme::next_theme_id(&self.project.theme_id);
-        self.set_theme(next);
+        let next = theme::next_id(&self.project.theme_id);
+        self.set_theme(&next);
     }
 
     pub fn cycle_background(&mut self) {
@@ -267,6 +269,28 @@ impl Editor {
         });
         self.selected = Some(element_id);
         element_id
+    }
+
+    pub fn add_media(&mut self, source: &std::path::Path) -> u64 {
+        self.snapshot();
+        let kind = MediaKind::from_path(source);
+        let label = source
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("media")
+            .to_owned();
+        let id = self.project.alloc_id();
+        self.slide_mut().elements.push(Element {
+            id,
+            frame: NormRect::new(0.18, 0.2, 0.64, 0.22),
+            body: ElementBody::Media {
+                kind,
+                label,
+                source: source.display().to_string(),
+            },
+        });
+        self.selected = Some(id);
+        id
     }
 
     pub fn select_at(&mut self, x: f32, y: f32) -> Option<u64> {
@@ -419,7 +443,7 @@ impl Editor {
     }
 
     pub fn cycle_text_color(&mut self) {
-        let palette = color_cycle(self.theme());
+        let palette = color_cycle(&self.theme());
         self.with_text_style(|style| {
             style.color = cycle_rgb(style.color, &palette);
         });
@@ -435,7 +459,7 @@ impl Editor {
         ) {
             return;
         }
-        let palette = color_cycle(self.theme());
+        let palette = color_cycle(&self.theme());
         self.snapshot();
         if let Some(ElementBody::Shape { fill, .. }) =
             self.slide_mut().element_mut(id).map(|el| &mut el.body)
@@ -605,7 +629,7 @@ fn recolor(project: &mut Project, old: &Theme, new: &Theme) {
                         *color = map_color(*color, old, new);
                     }
                 }
-                ElementBody::Image { .. } => {}
+                ElementBody::Image { .. } | ElementBody::Media { .. } => {}
             }
         }
     }

@@ -8,7 +8,7 @@ use ratatui::Frame;
 
 use crate::color::Rgb;
 use crate::geom::{Handle, NormRect};
-use crate::model::element::{Align, ElementBody, ShapeKind};
+use crate::model::element::{Align, ElementBody, MediaKind, ShapeKind};
 use crate::model::project::Project;
 use crate::model::slide::{Background, Slide};
 
@@ -207,6 +207,18 @@ pub fn paint_selection(frame: &mut Frame<'_>, rect: Rect) {
         buf[(rect.x, y)].set_style(style);
         buf[(rect.right() - 1, y)].set_style(style);
     }
+}
+
+pub fn paint_media(frame: &mut Frame<'_>, rect: Rect, kind: MediaKind, label_text: &str) {
+    fill(frame, rect, cell_color(crate::color::SLATE));
+    let text = format!("{} {label_text}", kind.label());
+    label(
+        frame,
+        rect.x,
+        rect.y,
+        &text,
+        Style::default().fg(cell_color(crate::color::WARM)),
+    );
 }
 
 pub fn label(frame: &mut Frame<'_>, x: u16, y: u16, text: &str, style: Style) {

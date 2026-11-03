@@ -44,6 +44,24 @@ pub fn slide_svg(
                     ));
                 }
             }
+            ElementBody::Media {
+                kind,
+                label,
+                source,
+            } => {
+                body.push_str(&format!(
+                    r##"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#343B46"/>"##
+                ));
+                let content = format!("{}: {label}\n{source}", kind.label());
+                let style = crate::model::element::TextStyle {
+                    size: 24.0,
+                    bold: false,
+                    italic: false,
+                    align: Align::Left,
+                    color: crate::color::STEEL,
+                };
+                body.push_str(&text_svg(&content, x, y, w, h, &style, height));
+            }
         }
     }
     Ok(format!(

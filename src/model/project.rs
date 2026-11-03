@@ -12,13 +12,21 @@ pub const FORMAT_VERSION: u32 = 1;
 pub struct Project {
     pub title: String,
     pub theme_id: String,
+    /// Present when `theme_id` is not one of the built-in themes.
+    #[serde(default, rename = "theme", skip_serializing_if = "Option::is_none")]
+    pub theme_pack: Option<Theme>,
     pub next_id: u64,
     pub slides: Vec<Slide>,
 }
 
 impl Project {
-    pub fn theme(&self) -> &'static Theme {
-        theme::theme_by_id(&self.theme_id)
+    pub fn theme(&self) -> Theme {
+        if let Some(pack) = &self.theme_pack {
+            if pack.id == self.theme_id {
+                return pack.clone();
+            }
+        }
+        theme::by_id(&self.theme_id)
     }
 
     pub fn alloc_id(&mut self) -> u64 {
@@ -39,11 +47,12 @@ impl Project {
         if self.next_id <= max_id {
             self.next_id = max_id + 1;
         }
-        if theme::themes()
-            .iter()
-            .all(|theme| theme.id != self.theme_id)
-        {
-            self.theme_id = theme::INDUSTRIAL.id.to_owned();
+        if let Some(pack) = self.theme_pack.clone() {
+            theme::install(pack);
+        }
+        if !theme::contains(&self.theme_id) {
+            self.theme_id = theme::DEFAULT_ID.to_owned();
+            self.theme_pack = None;
         }
         if self.slides.is_empty() {
             let mut slide = Slide {
@@ -51,9 +60,10 @@ impl Project {
                 layout: crate::model::layout::LayoutKind::Title,
                 background: crate::model::slide::Background::Theme,
                 elements: Vec::new(),
+                event: None,
             };
-            let theme = theme::theme_by_id(&self.theme_id);
-            crate::model::layout::apply(&mut slide, theme, &mut self.next_id);
+            let theme = self.theme();
+            crate::model::layout::apply(&mut slide, &theme, &mut self.next_id);
             self.slides.push(slide);
         }
     }
@@ -63,7 +73,8 @@ impl Default for Project {
     fn default() -> Self {
         let mut project = Self {
             title: "Untitled deck".to_owned(),
-            theme_id: theme::INDUSTRIAL.id.to_owned(),
+            theme_id: theme::DEFAULT_ID.to_owned(),
+            theme_pack: None,
             next_id: 1,
             slides: Vec::new(),
         };
@@ -73,8 +84,10 @@ impl Default for Project {
             layout: crate::model::layout::LayoutKind::Title,
             background: crate::model::slide::Background::Theme,
             elements: Vec::new(),
+            event: None,
         };
-        crate::model::layout::apply(&mut slide, project.theme(), &mut project.next_id);
+        let theme = project.theme();
+        crate::model::layout::apply(&mut slide, &theme, &mut project.next_id);
         if let Some(element) = slide.elements.first_mut() {
             if let crate::model::element::ElementBody::Text { content, .. } = &mut element.body {
                 *content = "Untitled deck".to_owned();

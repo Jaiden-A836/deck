@@ -89,6 +89,16 @@ fn finish_prompt(app: &mut App, kind: &PromptKind, path: &std::path::Path) -> cr
             app.images.clear();
             app.status = "Image added".into();
         }
+        PromptKind::Media => {
+            if !path.is_file() {
+                return Err(crate::error::Error::Format(format!(
+                    "media file not found: {}",
+                    path.display()
+                )));
+            }
+            app.editor.add_media(path);
+            app.status = "Media linked".into();
+        }
         PromptKind::Export => export_path(app, path)?,
     }
     Ok(())
@@ -108,6 +118,10 @@ fn export_path(app: &mut App, path: &std::path::Path) -> crate::Result<()> {
         "pptx" => {
             session::export_pptx(&app.editor.project, &app.editor.assets, path)?;
             app.status = "Exported PowerPoint".into();
+        }
+        "ics" => {
+            session::export_ics(&app.editor.project, path)?;
+            app.status = "Exported calendar".into();
         }
         "svg" => {
             let dir = path.parent().unwrap_or(path);
@@ -314,6 +328,7 @@ fn on_normal_key(app: &mut App, key: KeyEvent) {
         }
         KeyCode::Char('i') if ctrl => app.editor.toggle_italic(),
         KeyCode::Char('i') => prompt(app, PromptKind::Image),
+        KeyCode::Char('u') => prompt(app, PromptKind::Media),
         KeyCode::Char('c') => {
             app.crop_mode = !app.crop_mode;
             app.status = if app.crop_mode {

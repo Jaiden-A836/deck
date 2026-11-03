@@ -16,6 +16,7 @@ pub enum PromptKind {
     Open,
     Save,
     Image,
+    Media,
     Export,
 }
 

@@ -3,7 +3,7 @@ name = "deck"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Cross-platform terminal presentation editor"
+description = "Lightweight cross-platform TUI presentation editor"
 readme = "README.md"
 rust-version = "1.88"
 

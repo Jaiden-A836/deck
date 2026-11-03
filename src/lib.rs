@@ -7,6 +7,7 @@ pub mod color;
 pub mod editor;
 pub mod error;
 pub mod geom;
+pub mod integrate;
 pub mod io;
 pub mod model;
 pub mod slideshow;

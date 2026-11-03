@@ -20,11 +20,7 @@ pub fn open(path: Option<&Path>) -> Result<Editor> {
         }
         return Ok(Editor::new());
     };
-    if is_pptx(path) {
-        let bytes = std::fs::read(path)?;
-        let (project, assets) = pptx::import(&bytes)?;
-        let mut editor = Editor::from_loaded(project, assets, None);
-        editor.dirty = true;
+    if let Some(editor) = crate::integrate::try_import(path)? {
         return Ok(editor);
     }
     if let Some((project, assets)) = autosave::load_if_newer(path)? {
@@ -73,6 +69,11 @@ pub fn export_pdf(project: &Project, assets: &AssetStore, path: &Path) -> Result
 pub fn export_pptx(project: &Project, assets: &AssetStore, path: &Path) -> Result<()> {
     let bytes = pptx::export(project, assets)?;
     write_new(path, &bytes)
+}
+
+pub fn export_ics(project: &Project, path: &Path) -> Result<()> {
+    let text = crate::integrate::export_ics(project);
+    write_new(path, text.as_bytes())
 }
 
 pub fn export_slides(project: &Project, assets: &AssetStore, dir: &Path, svg: bool) -> Result<()> {

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::color::Rgb;
 use crate::model::element::Element;
 use crate::model::layout::LayoutKind;
+use crate::model::schedule::Schedule;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -19,6 +20,8 @@ pub struct Slide {
     pub layout: LayoutKind,
     pub background: Background,
     pub elements: Vec<Element>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<Schedule>,
 }
 
 impl Slide {

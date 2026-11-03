@@ -115,6 +115,43 @@ pub enum ElementBody {
         fill: Rgb,
         stroke: Option<Rgb>,
     },
+    Media {
+        kind: MediaKind,
+        label: String,
+        source: String,
+    },
+}
+
+/// Linked audio, video, or other file. Bytes stay outside the `.deck` package.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaKind {
+    Audio,
+    Video,
+    File,
+}
+
+impl MediaKind {
+    pub fn from_path(path: &std::path::Path) -> Self {
+        match path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .map(|ext| ext.to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("mp3" | "wav" | "flac" | "ogg" | "m4a" | "aac" | "opus") => Self::Audio,
+            Some("mp4" | "mov" | "webm" | "mkv" | "avi" | "m4v") => Self::Video,
+            _ => Self::File,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Audio => "Audio",
+            Self::Video => "Video",
+            Self::File => "File",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
