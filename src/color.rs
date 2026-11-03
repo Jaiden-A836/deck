@@ -33,10 +33,37 @@ impl Rgb {
 }
 
 pub const GRAPHITE: Rgb = Rgb::new(0x17, 0x1B, 0x21);
+pub const DEEP: Rgb = Rgb::new(0x22, 0x27, 0x2F);
 pub const SLATE: Rgb = Rgb::new(0x34, 0x3B, 0x46);
+pub const LINE: Rgb = Rgb::new(0x48, 0x51, 0x5D);
 pub const BURNT: Rgb = Rgb::new(0xD9, 0x78, 0x39);
 pub const RUST: Rgb = Rgb::new(0xA9, 0x4E, 0x3B);
 pub const STEEL: Rgb = Rgb::new(0x8F, 0x9C, 0xAC);
+pub const MUTED: Rgb = Rgb::new(0xA5, 0xAD, 0xB9);
 pub const WARM: Rgb = Rgb::new(0xE5, 0xE8, 0xEE);
+pub const OK: Rgb = Rgb::new(0x79, 0xB8, 0x9B);
+pub const WARN: Rgb = Rgb::new(0xD5, 0xA1, 0x5F);
+pub const ERR: Rgb = Rgb::new(0xD1, 0x7B, 0x70);
 pub const WHITE: Rgb = Rgb::new(0xFF, 0xFF, 0xFF);
 pub const BLACK: Rgb = Rgb::new(0x00, 0x00, 0x00);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn industrial_forge_hex() {
+        assert_eq!(GRAPHITE.to_hex(), "#171B21");
+        assert_eq!(DEEP.to_hex(), "#22272F");
+        assert_eq!(SLATE.to_hex(), "#343B46");
+        assert_eq!(LINE.to_hex(), "#48515D");
+        assert_eq!(BURNT.to_hex(), "#D97839");
+        assert_eq!(RUST.to_hex(), "#A94E3B");
+        assert_eq!(STEEL.to_hex(), "#8F9CAC");
+        assert_eq!(MUTED.to_hex(), "#A5ADB9");
+        assert_eq!(WARM.to_hex(), "#E5E8EE");
+        assert_eq!(OK.to_hex(), "#79B89B");
+        assert_eq!(WARN.to_hex(), "#D5A15F");
+        assert_eq!(ERR.to_hex(), "#D17B70");
+    }
+}

@@ -29,7 +29,7 @@ pub fn industrial() -> Theme {
         name: "Industrial Forge".to_owned(),
         background: color::GRAPHITE,
         title: color::WARM,
-        body: color::STEEL,
+        body: color::WARM,
         accent: color::BURNT,
         shape: color::RUST,
     }

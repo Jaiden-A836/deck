@@ -22,7 +22,6 @@ pub fn on_event(app: &mut App, event: Event) {
                 insert_text(app, id, &mut cursor, &text);
             }
         }
-        Event::Resize(_, _) => app.images.clear(),
         _ => {}
     }
 }
@@ -70,7 +69,7 @@ fn finish_prompt(app: &mut App, kind: &PromptKind, path: &std::path::Path) -> cr
         PromptKind::Open => {
             let _ = session::autosave(&app.editor);
             app.editor = session::open(Some(path))?;
-            app.images.clear();
+            app.clear_images();
             app.status = if app.editor.recovered {
                 "Recovered autosave".into()
             } else {
@@ -86,7 +85,6 @@ fn finish_prompt(app: &mut App, kind: &PromptKind, path: &std::path::Path) -> cr
             let mut asset = load_file(path, id)?;
             asset.meta.id = 0;
             app.editor.add_image(asset);
-            app.images.clear();
             app.status = "Image added".into();
         }
         PromptKind::Media => {
@@ -301,13 +299,13 @@ fn on_normal_key(app: &mut App, key: KeyEvent) {
         KeyCode::Char('e') if ctrl => prompt(app, PromptKind::Export),
         KeyCode::Char('z') if ctrl => {
             if app.editor.undo() {
-                app.images.clear();
+                app.clear_images();
                 app.status = "Undo".into();
             }
         }
         KeyCode::Char('y') if ctrl => {
             if app.editor.redo() {
-                app.images.clear();
+                app.clear_images();
                 app.status = "Redo".into();
             }
         }
@@ -349,7 +347,7 @@ fn on_normal_key(app: &mut App, key: KeyEvent) {
             if !app.editor.delete_selected() {
                 app.editor.delete_slide();
             }
-            app.images.clear();
+            app.clear_images();
         }
         KeyCode::Char('[') => app.editor.send_backward(),
         KeyCode::Char(']') => app.editor.bring_forward(),
@@ -516,7 +514,6 @@ fn mouse_drag(app: &mut App, col: u16, row: u16) {
         crop.bottom = (crop.bottom + dy).max(0.0);
         let id = drag.id;
         app.editor.set_crop(id, crop);
-        app.images.clear();
     } else {
         let frame = apply_handle(drag.origin, drag.handle, dx, dy);
         app.editor.set_frame(drag.id, frame);
@@ -584,11 +581,11 @@ fn run_tool(app: &mut App, tool: Tool) {
         }
         Tool::Undo => {
             app.editor.undo();
-            app.images.clear();
+            app.clear_images();
         }
         Tool::Redo => {
             app.editor.redo();
-            app.images.clear();
+            app.clear_images();
         }
         Tool::Present => start_present(app),
         Tool::Save => save(app),
@@ -607,18 +604,9 @@ fn run_prop(app: &mut App, action: PropAction) {
         PropAction::TextColor => app.editor.cycle_text_color(),
         PropAction::Fill => app.editor.cycle_fill(),
         PropAction::Shape => app.editor.cycle_shape_kind(),
-        PropAction::CropIn => {
-            app.editor.nudge_crop(0.05);
-            app.images.clear();
-        }
-        PropAction::CropOut => {
-            app.editor.nudge_crop(-0.05);
-            app.images.clear();
-        }
-        PropAction::CropReset => {
-            app.editor.reset_crop();
-            app.images.clear();
-        }
+        PropAction::CropIn => app.editor.nudge_crop(0.05),
+        PropAction::CropOut => app.editor.nudge_crop(-0.05),
+        PropAction::CropReset => app.editor.reset_crop(),
         PropAction::Layout => app.editor.cycle_layout(),
         PropAction::Background => app.editor.cycle_background(),
         PropAction::Theme => app.editor.cycle_theme(),
@@ -675,24 +663,30 @@ fn prompt(app: &mut App, kind: PromptKind) {
     };
 }
 
-pub fn maybe_autosave(app: &mut App) {
+pub fn maybe_autosave(app: &mut App) -> bool {
     if !app.editor.dirty {
-        return;
+        return false;
     }
     let due = app
         .autosaved
         .is_none_or(|instant| instant.elapsed() >= Duration::from_secs(2));
     if !due {
-        return;
+        return false;
     }
     match session::autosave(&app.editor) {
         Ok(_) => {
             app.autosaved = Some(Instant::now());
             if app.status == "Ready" {
                 app.status = "Autosaved".into();
+                true
+            } else {
+                false
             }
         }
-        Err(error) => app.status = error.to_string(),
+        Err(error) => {
+            app.status = error.to_string();
+            true
+        }
     }
 }
 

@@ -10,6 +10,7 @@ use ratatui_image::protocol::StatefulProtocol;
 use crate::editor::Editor;
 use crate::geom::{Handle, NormRect};
 use crate::term::caps::Caps;
+use crate::term::view;
 
 #[derive(Clone, Debug)]
 pub enum PromptKind {
@@ -100,6 +101,7 @@ pub struct App {
     pub caps: Caps,
     pub picker: Picker,
     pub images: HashMap<ImageKey, StatefulProtocol>,
+    pub image_order: Vec<ImageKey>,
     pub zones: Zones,
     pub drag: Option<Drag>,
     pub thumb_press: Option<usize>,
@@ -112,6 +114,7 @@ pub struct App {
 
 impl App {
     pub fn new(editor: Editor, picker: Picker, caps: Caps) -> Self {
+        view::configure(caps.color, caps.plain);
         let status = if editor.recovered {
             "Recovered autosave".to_owned()
         } else {
@@ -124,6 +127,7 @@ impl App {
             caps,
             picker,
             images: HashMap::new(),
+            image_order: Vec::new(),
             zones: Zones::default(),
             drag: None,
             thumb_press: None,
@@ -133,5 +137,10 @@ impl App {
             last_click: None,
             autosaved: None,
         }
+    }
+
+    pub fn clear_images(&mut self) {
+        self.images.clear();
+        self.image_order.clear();
     }
 }

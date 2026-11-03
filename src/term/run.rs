@@ -46,21 +46,30 @@ fn event_loop(terminal: &mut Terminal<CrosstermBackend<Stdout>>, app: &mut App) 
     loop {
         if refresh {
             terminal.draw(|frame| ui::draw(frame, app))?;
-            refresh = false;
         }
         if app.quit {
             break;
         }
-        if event::poll(Duration::from_millis(200))? {
+        refresh = if event::poll(idle_timeout(app))? {
             input::on_event(app, event::read()?);
-            refresh = true;
-        } else if app.editor.dirty {
-            let status = app.status.clone();
-            input::maybe_autosave(app);
-            refresh = app.status != status;
-        }
+            true
+        } else {
+            input::maybe_autosave(app)
+        };
     }
     Ok(())
+}
+
+fn idle_timeout(app: &App) -> Duration {
+    if !app.editor.dirty {
+        return Duration::from_secs(60);
+    }
+    match app.autosaved {
+        Some(instant) => Duration::from_secs(2)
+            .saturating_sub(instant.elapsed())
+            .max(Duration::from_millis(16)),
+        None => Duration::from_millis(16),
+    }
 }
 
 fn restore(terminal: &mut Terminal<CrosstermBackend<Stdout>>) {

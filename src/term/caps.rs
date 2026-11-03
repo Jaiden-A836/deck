@@ -16,11 +16,17 @@ pub struct Caps {
     pub color: ColorDepth,
     pub graphics: String,
     pub mouse: bool,
+    pub plain: bool,
+    pub summary: String,
 }
 
 impl Caps {
     pub fn detect(graphics: ProtocolType, mouse: bool) -> Self {
-        let color = if env_is("COLORTERM", &["truecolor", "24bit"]) {
+        let plain = env::var("NO_COLOR").is_ok_and(|value| !value.is_empty())
+            || env::var("TERM").is_ok_and(|term| term == "dumb");
+        let color = if plain {
+            ColorDepth::Ansi16
+        } else if env_is("COLORTERM", &["truecolor", "24bit"]) {
             ColorDepth::TrueColor
         } else if env::var("TERM").is_ok_and(|term| term.contains("256color")) {
             ColorDepth::Ansi256
@@ -33,21 +39,23 @@ impl Caps {
             ProtocolType::Sixel => "sixel",
             ProtocolType::Halfblocks => "halfblocks",
         };
+        let color_label = if plain {
+            "plain"
+        } else {
+            match color {
+                ColorDepth::TrueColor => "truecolor",
+                ColorDepth::Ansi256 => "256-color",
+                ColorDepth::Ansi16 => "16-color",
+            }
+        };
+        let mouse_label = if mouse { "mouse" } else { "no mouse" };
         Self {
             color,
             graphics: graphics.to_owned(),
             mouse,
+            plain,
+            summary: format!("{color_label}, {graphics}, {mouse_label}"),
         }
-    }
-
-    pub fn summary(&self) -> String {
-        let color = match self.color {
-            ColorDepth::TrueColor => "truecolor",
-            ColorDepth::Ansi256 => "256-color",
-            ColorDepth::Ansi16 => "16-color",
-        };
-        let mouse = if self.mouse { "mouse" } else { "no mouse" };
-        format!("{color}, {}, {mouse}", self.graphics)
     }
 }
 
