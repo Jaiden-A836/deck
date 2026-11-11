@@ -32,18 +32,62 @@ impl Rgb {
     }
 }
 
-pub const GRAPHITE: Rgb = Rgb::new(0x17, 0x1B, 0x21);
-pub const DEEP: Rgb = Rgb::new(0x22, 0x27, 0x2F);
-pub const SLATE: Rgb = Rgb::new(0x34, 0x3B, 0x46);
-pub const LINE: Rgb = Rgb::new(0x48, 0x51, 0x5D);
-pub const BURNT: Rgb = Rgb::new(0xD9, 0x78, 0x39);
-pub const RUST: Rgb = Rgb::new(0xA9, 0x4E, 0x3B);
-pub const STEEL: Rgb = Rgb::new(0x8F, 0x9C, 0xAC);
-pub const MUTED: Rgb = Rgb::new(0xA5, 0xAD, 0xB9);
-pub const WARM: Rgb = Rgb::new(0xE5, 0xE8, 0xEE);
-pub const OK: Rgb = Rgb::new(0x79, 0xB8, 0x9B);
-pub const WARN: Rgb = Rgb::new(0xD5, 0xA1, 0x5F);
-pub const ERR: Rgb = Rgb::new(0xD1, 0x7B, 0x70);
+pub const GRAPHITE: Rgb = Rgb::new(
+    forge_tui::rgb::GRAPHITE.0,
+    forge_tui::rgb::GRAPHITE.1,
+    forge_tui::rgb::GRAPHITE.2,
+);
+pub const DEEP: Rgb = Rgb::new(
+    forge_tui::rgb::SURFACE.0,
+    forge_tui::rgb::SURFACE.1,
+    forge_tui::rgb::SURFACE.2,
+);
+pub const SLATE: Rgb = Rgb::new(
+    forge_tui::rgb::SLATE.0,
+    forge_tui::rgb::SLATE.1,
+    forge_tui::rgb::SLATE.2,
+);
+pub const LINE: Rgb = Rgb::new(
+    forge_tui::rgb::BORDER.0,
+    forge_tui::rgb::BORDER.1,
+    forge_tui::rgb::BORDER.2,
+);
+pub const BURNT: Rgb = Rgb::new(
+    forge_tui::rgb::BURNT_ORANGE.0,
+    forge_tui::rgb::BURNT_ORANGE.1,
+    forge_tui::rgb::BURNT_ORANGE.2,
+);
+pub const RUST: Rgb = Rgb::new(
+    forge_tui::rgb::RUST_RED.0,
+    forge_tui::rgb::RUST_RED.1,
+    forge_tui::rgb::RUST_RED.2,
+);
+pub const STEEL: Rgb = Rgb::new(
+    forge_tui::rgb::STEEL.0,
+    forge_tui::rgb::STEEL.1,
+    forge_tui::rgb::STEEL.2,
+);
+pub const MUTED: Rgb = Rgb::new(
+    forge_tui::rgb::MUTED.0,
+    forge_tui::rgb::MUTED.1,
+    forge_tui::rgb::MUTED.2,
+);
+pub const WARM: Rgb = Rgb::new(
+    forge_tui::rgb::WARM_LIGHT.0,
+    forge_tui::rgb::WARM_LIGHT.1,
+    forge_tui::rgb::WARM_LIGHT.2,
+);
+pub const OK: Rgb = Rgb::new(forge_tui::rgb::OK.0, forge_tui::rgb::OK.1, forge_tui::rgb::OK.2);
+pub const WARN: Rgb = Rgb::new(
+    forge_tui::rgb::WARN.0,
+    forge_tui::rgb::WARN.1,
+    forge_tui::rgb::WARN.2,
+);
+pub const ERR: Rgb = Rgb::new(
+    forge_tui::rgb::ERR.0,
+    forge_tui::rgb::ERR.1,
+    forge_tui::rgb::ERR.2,
+);
 pub const WHITE: Rgb = Rgb::new(0xFF, 0xFF, 0xFF);
 pub const BLACK: Rgb = Rgb::new(0x00, 0x00, 0x00);
 

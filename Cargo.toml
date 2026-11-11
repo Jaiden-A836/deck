@@ -8,6 +8,7 @@ readme = "README.md"
 rust-version = "1.88"
 
 [dependencies]
+forge-tui = { path = "../forge-tui" }
 base64 = "0.22"
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29"

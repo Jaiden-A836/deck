@@ -612,6 +612,7 @@ dependencies = [
  "clap",
  "crossterm",
  "fontdb",
+ "forge-tui",
  "image",
  "pptx",
  "printpdf",
@@ -881,6 +882,13 @@ dependencies = [
  "memmap2",
  "slotmap",
  "tinyvec",
+]
+
+[[package]]
+name = "forge-tui"
+version = "0.1.0"
+dependencies = [
+ "ratatui",
 ]
 
 [[package]]
