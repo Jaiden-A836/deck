@@ -612,7 +612,7 @@ dependencies = [
  "clap",
  "crossterm",
  "fontdb",
- "forge-tui",
+ "forge-ui",
  "image",
  "pptx",
  "printpdf",
@@ -885,7 +885,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "forge-tui"
+name = "forge-ui"
 version = "0.1.0"
 dependencies = [
  "ratatui",
