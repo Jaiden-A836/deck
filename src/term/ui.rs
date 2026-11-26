@@ -138,21 +138,22 @@ fn draw_toolbar(frame: &mut Frame<'_>, area: Rect, zones: &mut Zones) {
     for item in TOOLS {
         if item.group != group {
             group = item.group;
-            x = put(frame, x, area.y, area.right(), "│", line_style());
+            x = x.saturating_add(1);
         }
-        let width = item.label.len() as u16;
+        let label = format!(" {} ", item.label);
+        let width = label.chars().count() as u16;
         if x.saturating_add(width) > area.right() {
             break;
         }
         let rect = Rect::new(x, area.y, width, 1);
         let style = if item.primary {
-            accent_style().add_modifier(Modifier::BOLD)
+            forge_ui::kit::button_on_style()
         } else {
-            text_style()
+            forge_ui::kit::button_style()
         };
-        put(frame, x, area.y, area.right(), item.label, style);
+        put(frame, x, area.y, area.right(), &label, style);
         zones.tools.push((rect, item.tool));
-        x = x.saturating_add(width);
+        x = x.saturating_add(width + 1);
     }
 }
 
@@ -183,11 +184,13 @@ fn draw_thumbs(frame: &mut Frame<'_>, area: Rect, app: &App, zones: &mut Zones) 
         let row = Rect::new(inner.x, y, inner.width, 1);
         buf.set_style(row, bg_style(row_bg));
         let num_style = if selected {
-            accent_style().bg(cell_color(row_bg)).add_modifier(if view::plain() {
-                Modifier::REVERSED | Modifier::BOLD
-            } else {
-                Modifier::BOLD
-            })
+            accent_style()
+                .bg(cell_color(row_bg))
+                .add_modifier(if view::plain() {
+                    Modifier::REVERSED | Modifier::BOLD
+                } else {
+                    Modifier::BOLD
+                })
         } else {
             steel_style().bg(cell_color(row_bg))
         };

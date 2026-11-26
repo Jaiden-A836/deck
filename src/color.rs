@@ -77,7 +77,11 @@ pub const WARM: Rgb = Rgb::new(
     forge_ui::rgb::WARM_LIGHT.1,
     forge_ui::rgb::WARM_LIGHT.2,
 );
-pub const OK: Rgb = Rgb::new(forge_ui::rgb::OK.0, forge_ui::rgb::OK.1, forge_ui::rgb::OK.2);
+pub const OK: Rgb = Rgb::new(
+    forge_ui::rgb::OK.0,
+    forge_ui::rgb::OK.1,
+    forge_ui::rgb::OK.2,
+);
 pub const WARN: Rgb = Rgb::new(
     forge_ui::rgb::WARN.0,
     forge_ui::rgb::WARN.1,
